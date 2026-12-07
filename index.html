@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RutaContigo — Acompañamiento Inteligente de Viaje</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-perfil="trabajador">
+
+  <!-- BARRA SUPERIOR FIJA: Identidad, Selector de Segmento (Demo/Registro) y Accesibilidad -->
+  <header class="app-header">
+    <div class="header-brand">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+        <circle cx="12" cy="9" r="2.5"/>
+      </svg>
+      <div>
+        <h1 class="app-title">RutaContigo</h1>
+        <span class="app-subtitle">Chorrillos → Surco</span>
+      </div>
+    </div>
+
+    <!-- Controles rápidos superiores derechos (Wireframe 1: Modo Sol, Fuente y Ayuda) -->
+    <div class="header-actions" role="toolbar" aria-label="Herramientas rápidas">
+      <button type="button" id="btn-modo-sol" class="btn-tool" aria-pressed="false" title="Activar contraste alto para luz solar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+        <span>Modo Sol</span>
+      </button>
+
+      <button type="button" id="btn-fuente" class="btn-tool" aria-pressed="false" title="Aumentar tamaño de letra">
+        <span>A+</span>
+      </button>
+
+      <button type="button" id="btn-ayuda-top" class="btn-tool btn-ayuda" title="Centro de ayuda y asistencia">
+        <span>Ayuda</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- SELECTOR TRANSVERSAL DE SEGMENTO (Simula el registro/cambio de categoría en tiempo real) -->
+  <section class="segment-bar" aria-label="Categoría de usuario activa">
+    <span class="segment-label">Modo activo:</span>
+    <div class="segment-pills" role="tablist">
+      <button type="button" class="pill active" data-set-perfil="trabajador" role="tab" aria-selected="true">
+        💼 Horario Cargado
+      </button>
+      <button type="button" class="pill" data-set-perfil="vulnerable" role="tab" aria-selected="false">
+        ♿ Familia Vulnerable
+      </button>
+      <button type="button" class="pill" data-set-perfil="mayor" role="tab" aria-selected="false">
+        👴 Adulto Mayor
+      </button>
+    </div>
+  </section>
+
+  <!-- CONTENIDO PRINCIPAL (3 Vistas conectadas + Modales interactivos) -->
+  <main class="app-main">
+
+    <!-- =====================================================================
+         PANTALLA 1: VIAJE EN CURSO Y PREDICCIÓN IA (Wireframe 1 mejorado)
+         ===================================================================== -->
+    <section id="vista-viaje" class="pantalla activa" aria-labelledby="titulo-viaje">
+      
+      <!-- Banner contextual dinámico según perfil -->
+      <div id="banner-contextual" class="context-banner" role="status">
+        <strong>⚡ Predicción IA activa:</strong> Tramo optimizado para llegar puntual a Santiago de Surco a las 08:45 AM.
+      </div>
+
+      <div class="grid-viaje">
+        <!-- COLUMNA IZQUIERDA: Mapa interactivo curvo Chorrillos -> Surco -->
+        <div class="mapa-card">
+          <div class="mapa-header">
+            <h2 id="titulo-viaje">Ruta en curso</h2>
+            <span class="badge-progreso">25% completado (1/4)</span>
+          </div>
+
+          <!-- Mapa SVG con trazado curvo, 1/4 sólido, 3/4 punteado, etiquetas e incidentes -->
+          <div class="mapa-canvas" role="img" aria-label="Mapa de ruta curva desde Chorrillos hasta Santiago de Surco. Has recorrido un cuarto del camino. Hay tráfico en Barranco.">
+            <svg viewBox="0 0 420 300" class="svg-mapa">
+              <!-- Fondo de cuadrícula urbana sutil -->
+              <rect width="420" height="300" rx="14" class="map-bg"/>
+              <path d="M0 75H420M0 150H420M0 225H420M105 0V300M210 0V300M315 0V300" class="map-grid"/>
+              <!-- Referencia Costa Verde / Parque -->
+              <path d="M0 260 Q 120 245, 220 285 L 0 300 Z" class="map-water"/>
+              <circle cx="330" cy="70" r="28" class="map-park"/>
+
+              <!-- RUTA PENDIENTE (3/4 en línea punteada con curvas) -->
+              <path d="M 145 190 C 175 150, 230 165, 260 120 C 290 75, 330 95, 360 52"
+                    fill="none" stroke-width="7" stroke-dasharray="10 8" stroke-linecap="round"
+                    class="ruta-pendiente"/>
+
+              <!-- RUTA RECORRIDA (1/4 en línea sólida con curvas) -->
+              <path d="M 55 245 C 85 235, 115 230, 145 190"
+                    fill="none" stroke-width="8" stroke-linecap="round"
+                    class="ruta-recorrida"/>
+
+              <!-- PERCANCE 1: Tráfico denso -->
+              <g class="pin-percance" transform="translate(215, 152)">
+                <circle r="14" class="percance-circle"/>
+                <text y="5" text-anchor="middle" font-size="14">⚠️</text>
+                <rect x="-54" y="-34" width="108" height="20" rx="6" class="label-box-warn"/>
+                <text y="-21" text-anchor="middle" class="label-text-warn">Tráfico denso (+4m)</text>
+              </g>
+
+              <!-- PERCANCE 2: Desvío / Obra -->
+              <g class="pin-percance" transform="translate(298, 92)">
+                <circle r="13" class="percance-circle"/>
+                <text y="5" text-anchor="middle" font-size="13">🚧</text>
+                <rect x="-46" y="16" width="92" height="19" rx="6" class="label-box-warn"/>
+                <text y="29" text-anchor="middle" class="label-text-warn">Obra en vía</text>
+              </g>
+
+              <!-- MARCADOR INICIO: Chorrillos -->
+              <g transform="translate(55, 245)">
+                <circle r="9" class="pin-inicio"/>
+                <rect x="-38" y="-34" width="96" height="24" rx="6" class="label-box"/>
+                <text x="10" y="-18" text-anchor="middle" class="label-text">Inicio: Chorrillos</text>
+              </g>
+
+              <!-- MARCADOR ACTUAL (1/4 del camino): "Estás aquí" -->
+              <g transform="translate(145, 190)">
+                <circle r="16" class="pin-pulse"/>
+                <circle r="9" class="pin-actual"/>
+                <rect x="-66" y="-42" width="132" height="26" rx="8" class="label-box-active"/>
+                <text y="-25" text-anchor="middle" class="label-text-active">📍 Estás aquí (1/4)</text>
+              </g>
+
+              <!-- MARCADOR DESTINO: Santiago de Surco -->
+              <g transform="translate(360, 52)">
+                <circle r="10" class="pin-destino"/>
+                <rect x="-112" y="-34" width="132" height="24" rx="6" class="label-box"/>
+                <text x="-46" y="-18" text-anchor="middle" class="label-text">Destino: S. de Surco</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Leyenda rápida del mapa -->
+          <div class="mapa-leyenda">
+            <span><i class="dot dot-solido"></i> Recorrido (1/4)</span>
+            <span><i class="dot dot-punteado"></i> Por recorrer (3/4)</span>
+            <span>⚠️ 2 percances detectados</span>
+          </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: Siguiente bus recomendado por IA + Otras opciones -->
+        <div class="transporte-panel">
+          <div class="panel-heading">
+            <h3>Siguiente transporte recomendado</h3>
+            <span class="ia-chip">IA • Mejor conexión</span>
+          </div>
+
+          <!-- TARJETA PRINCIPAL: MEJOR OPCIÓN DE BUS -->
+          <article class="bus-card bus-principal">
+            <div class="bus-top">
+              <!-- Ilustración SVG limpia del bus -->
+              <div class="bus-visual" aria-hidden="true">
+                <svg viewBox="0 0 120 64" width="104" height="56">
+                  <rect x="6" y="10" width="108" height="40" rx="8" fill="#1E3A8A"/>
+                  <rect x="14" y="16" width="22" height="16" rx="3" fill="#93C5FD"/>
+                  <rect x="40" y="16" width="22" height="16" rx="3" fill="#93C5FD"/>
+                  <rect x="66" y="16" width="22" height="16" rx="3" fill="#93C5FD"/>
+                  <rect x="92" y="16" width="16" height="22" rx="3" fill="#DBEAFE"/>
+                  <rect x="6" y="37" width="108" height="5" fill="#F59E0B"/>
+                  <circle cx="30" cy="52" r="8" fill="#0F172A"/><circle cx="30" cy="52" r="3" fill="#CBD5E1"/>
+                  <circle cx="90" cy="52" r="8" fill="#0F172A"/><circle cx="90" cy="52" r="3" fill="#CBD5E1"/>
+                </svg>
+                <span class="bus-placa">Línea 301 • Azul</span>
+              </div>
+
+              <div class="bus-info">
+                <div class="bus-title-row">
+                  <h4>Expreso Surco - Av. Benavides</h4>
+                  <span class="eta-badge">Pasa en 3 min</span>
+                </div>
+                <p class="bus-ruta">Paradero: <strong>Av. Huaylas (a 80m)</strong> → Óvalo Higuereta</p>
+                <div class="bus-meta">
+                  <span class="precio-tag" id="precio-principal">Pasaje: S/ 2.50</span>
+                  <span class="accesibilidad-tag" id="tag-accesible">♿ Rampa + Ascensor</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Acciones principales: Pagar con confirmación clara + Reportar bus -->
+            <div class="bus-actions">
+              <button type="button" class="btn-primary" id="btn-pagar-pasaje">
+                💳 Pagar pasaje (<span id="monto-btn">S/ 2.50</span>)
+              </button>
+              <button type="button" class="btn-secondary-danger" id="btn-reportar-bus">
+                🚩 Reportar bus
+              </button>
+            </div>
+
+            <!-- RESEÑAS POR DEFECTO SIN DESPLEGAR (Evita sobrecarga cognitiva) -->
+            <details class="bus-reviews">
+              <summary>
+                <span>⭐ 4.8 (124 reseñas de pasajeros)</span>
+                <span class="summary-hint">Ver opiniones</span>
+              </summary>
+              <ul class="reviews-list">
+                <li><strong>María L. (hace 10 min):</strong> "Viene con asientos libres y aire encendido."</li>
+                <li><strong>Jorge P. (ayer):</strong> "Conductor respeta paraderos y rampa funciona bien."</li>
+              </ul>
+            </details>
+          </article>
+
+          <!-- OTRAS OPCIONES DE BUS QUE TAMBIÉN SON BUENAS -->
+          <div class="otras-opciones">
+            <h4>Otras opciones recomendadas</h4>
+            
+            <article class="bus-card bus-secundario">
+              <div>
+                <div class="sec-header">
+                  <strong>Línea 73-A • Ruta Surco</strong>
+                  <span class="eta-sec">En 7 min</span>
+                </div>
+                <p>Av. República de Panamá → Caminos del Inca</p>
+              </div>
+              <div class="sec-right">
+                <span class="precio-sec" data-base="2.00">S/ 2.00</span>
+                <button type="button" class="btn-outline-sm btn-seleccionar-ruta" data-linea="Línea 73-A" data-precio="2.00">Elegir</button>
+              </div>
+            </article>
+
+            <article class="bus-card bus-secundario">
+              <div>
+                <div class="sec-header">
+                  <strong>Alimentador Metropolitano + Tren</strong>
+                  <span class="eta-sec">En 9 min</span>
+                </div>
+                <p>Estación Matellini → Estación Cabitos (Con ascensor)</p>
+              </div>
+              <div class="sec-right">
+                <span class="precio-sec" data-base="3.20">S/ 3.20</span>
+                <button type="button" class="btn-outline-sm btn-seleccionar-ruta" data-linea="Metropolitano + Tren" data-precio="3.20">Elegir</button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         PANTALLA 2: MI PERFIL Y ACCESIBILIDAD / FAMILIAS VULNERABLES (Wireframe 2)
+         ===================================================================== -->
+    <section id="vista-perfil" class="pantalla" aria-labelledby="titulo-perfil">
+      <div class="perfil-header-card">
+        <div>
+          <h2 id="titulo-perfil">Mi Perfil y Preferencias</h2>
+          <p>Configura tu categoría para adaptar automáticamente rutas, paraderos y tarifas.</p>
+        </div>
+        <div class="categoria-selector">
+          <label for="select-categoria">Categoría de pasajero:</label>
+          <select id="select-categoria">
+            <option value="trabajador">Trabajador con horario cargado</option>
+            <option value="vulnerable">Familia vulnerable (Bebé / Movilidad reducida)</option>
+            <option value="mayor">Ciudadano de edad avanzada</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ALERTA DE FUNCIONES DESBLOQUEADAS (Visible al elegir Familia Vulnerable) -->
+      <div id="alerta-vulnerable" class="unlock-banner" hidden>
+        <div class="unlock-icon" aria-hidden="true">🛡️</div>
+        <div>
+          <h3>¡Funciones de Accesibilidad y Tarifa Social Activadas!</h3>
+          <p>Nuestro algoritmo ha descartado paraderos sin ascensor, escaleras sin rampa o zonas sin parqueo accesible.</p>
+        </div>
+      </div>
+
+      <!-- SECCIÓN DE DESCUENTOS POR CATEGORÍA -->
+      <article class="descuento-card">
+        <div class="descuento-info">
+          <span class="tag-beneficio">Beneficio Activo</span>
+          <h3 id="titulo-descuento">Tarifa Estándar Inteligente</h3>
+          <p id="desc-descuento">Acceso a predicción de transbordos en tiempo real y comprobantes digitales.</p>
+        </div>
+        <div class="descuento-valor">
+          <span class="porcentaje" id="porcentaje-descuento">0% DCTO</span>
+          <button type="button" class="btn-primary" id="btn-aplicar-beneficio">Ver mi viaje con tarifa</button>
+        </div>
+      </article>
+
+      <!-- ACCESOS DIRECTOS EXCLUSIVOS DE INICIO INCLUSIVO (Wireframe 2) -->
+      <div class="grid-accesibilidad">
+        <article class="feature-card">
+          <div class="feature-icon">🧭</div>
+          <h3>¿Hacer un viaje accesible?</h3>
+          <p>Planifica tu ruta filtrando solo buses de piso bajo, rampas hidráulicas y paraderos amplios para coches de bebé o sillas de ruedas.</p>
+          <a href="#vista-viaje" class="btn-link-card nav-jump" data-target="vista-viaje">Iniciar viaje seguro →</a>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">📍</div>
+          <h3>Conoce los puntos seguros aquí</h3>
+          <p>Mapa verificado de zonas de recojo iluminadas, con personal de apoyo y bahías de parqueo preferencial en Chorrillos y Surco.</p>
+          <button type="button" class="btn-link-card" data-info="puntos">Explorar puntos seguros →</button>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">🚇</div>
+          <h3>Ascensores en el Tren (Línea 1)</h3>
+          <p>Estado operativo en vivo: <strong>Estación Cabitos (Operativo)</strong>, <strong>Ayacucho (Operativo)</strong>, <strong>Angamos (Operativo)</strong>.</p>
+          <button type="button" class="btn-link-card" data-info="tren">Conoce más aquí →</button>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">🚌</div>
+          <h3>Ascensores en Metropolitano</h3>
+          <p>Estado operativo en vivo: <strong>Terminal Matellini (Operativo)</strong>, <strong>Estación Balta (Operativo)</strong>, <strong>Benavides (Operativo)</strong>.</p>
+          <button type="button" class="btn-link-card" data-info="metro">Conoce más aquí →</button>
+        </article>
+      </div>
+
+      <!-- Panel informativo desplegable para los detalles de ascensores/puntos seguros -->
+      <div id="detalle-accesibilidad" class="detalle-box" hidden role="region" aria-live="polite"></div>
+    </section>
+
+    <!-- =====================================================================
+         PANTALLA 3: MODO ADULTO MAYOR — TUTORIAL Y ACOMPAÑAMIENTO (Wireframe 3)
+         ===================================================================== -->
+    <section id="vista-mayor" class="pantalla" aria-labelledby="titulo-mayor">
+      <div class="mayor-hero">
+        <span class="mayor-badge">Acompañamiento Paso a Paso</span>
+        <h2 id="titulo-mayor">¡Hola! Te acompañamos en todo tu viaje</h2>
+        <p class="mayor-lead">No te preocupes por la tecnología. Elige cómo prefieres que te ayudemos hoy desde tu casa hasta tu destino:</p>
+      </div>
+
+      <!-- LAS 3 OPCIONES PRINCIPALES DEL WIREFRAME 3 -->
+      <div class="mayor-opciones-grid">
+        <button type="button" class="mayor-choice-card choice-primary" id="btn-iniciar-tutorial">
+          <span class="choice-num">1</span>
+          <div class="choice-text">
+            <h3>Seguir tutorial guiado</h3>
+            <p>Te enseñamos con letras grandes cómo ver tu bus y saber dónde bajar.</p>
+          </div>
+        </button>
+
+        <button type="button" class="mayor-choice-card choice-chat" id="btn-abrir-chatbot">
+          <span class="choice-num">2</span>
+          <div class="choice-text">
+            <h3>Prefiero hablar con el Chatbot</h3>
+            <p>Haz preguntas sencillas con botones grandes, como conversar con un guía.</p>
+          </div>
+        </button>
+
+        <button type="button" class="mayor-choice-card choice-family" id="btn-contactar-familiar">
+          <span class="choice-num">3</span>
+          <div class="choice-text">
+            <h3>Contactar con un familiar</h3>
+            <p>Si desconfías o prefieres ayuda humana, llama o comparte tu ruta a tu hijo o sobrino.</p>
+          </div>
+        </button>
+      </div>
+
+      <!-- TUTORIAL INTERACTIVO PASO A PASO -->
+      <article id="panel-tutorial" class="tutorial-box">
+        <div class="tutorial-top">
+          <span id="tutorial-paso-indicador">Paso 1 de 3</span>
+          <button type="button" id="btn-omitir-tutorial" class="btn-text-only">Omitir tutorial</button>
+        </div>
+        <h3 id="tutorial-titulo">1. Mira tu ruta en el mapa sin perderte</h3>
+        <p id="tutorial-descripcion">La línea sólida muestra lo que ya avanzaste desde Chorrillos. La línea punteada te indica cuánto falta para llegar a Surco.</p>
+        <div class="tutorial-controls">
+          <button type="button" id="btn-tut-anterior" class="btn-outline-lg" disabled>← Anterior</button>
+          <button type="button" id="btn-tut-siguiente" class="btn-primary-lg">Siguiente paso →</button>
+        </div>
+      </article>
+
+      <!-- RED DE FAMILIARES DE CONFIANZA -->
+      <article id="panel-familiares" class="familiares-box">
+        <h3>Tus contactos de confianza registrados</h3>
+        <div class="familiares-list">
+          <div class="familiar-item">
+            <div>
+              <strong>Carlos Mendoza (Tu Hijo)</strong>
+              <span>Disponible • Puede ver tu viaje en vivo</span>
+            </div>
+            <button type="button" class="btn-primary btn-llamar-familiar" data-nombre="Carlos (Hijo)">📞 Llamar y compartir ruta</button>
+          </div>
+          <div class="familiar-item">
+            <div>
+              <strong>Valeria Ríos (Tu Sobrina)</strong>
+              <span>Disponible • Contacto de respaldo</span>
+            </div>
+            <button type="button" class="btn-outline-lg btn-llamar-familiar" data-nombre="Valeria (Sobrina)">💬 Pedir ayuda</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+  </main>
+
+  <!-- NAVEGACIÓN INFERIOR MÓVIL / BARRA PRINCIPAL (3 vistas claras) -->
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <button type="button" class="nav-item active" data-target="vista-viaje" aria-current="page">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/>
+      </svg>
+      <span>Mi Viaje</span>
+    </button>
+
+    <button type="button" class="nav-item" data-target="vista-perfil">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span>Mi Perfil</span>
+    </button>
+
+    <button type="button" class="nav-item" data-target="vista-mayor">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <span>Guía y Chat</span>
+    </button>
+  </nav>
+
+  <!-- =====================================================================
+       MODAL 1: CONFIRMACIÓN DE PAGO INEQUÍVOCA (Resuelve dolor de trabajadores)
+       ===================================================================== -->
+  <div id="modal-pago" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="titulo-modal-pago">
+    <div class="modal-card modal-success">
+      <div class="check-circle" aria-hidden="true">✓</div>
+      <h3 id="titulo-modal-pago">¡Pago Confirmado con Éxito!</h3>
+      <p class="modal-subtitle">Muestra este comprobante al abordar. Guardado sin conexión.</p>
+      
+      <div class="ticket-box">
+        <div class="ticket-row"><span>Servicio:</span><strong id="ticket-linea">Expreso Surco - Línea 301</strong></div>
+        <div class="ticket-row"><span>Tramo:</span><strong>Chorrillos → S. de Surco</strong></div>
+        <div class="ticket-row"><span>Monto pagado:</span><strong id="ticket-monto">S/ 2.50</strong></div>
+        <div class="ticket-row"><span>Código operación:</span><strong>#RC-84920</strong></div>
+      </div>
+
+      <button type="button" class="btn-primary-lg full-width" id="btn-cerrar-pago">Listo, volver a mi mapa</button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: REPORTAR BUS (Wireframe 1)
+       ===================================================================== -->
+  <div id="modal-reporte" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="titulo-modal-reporte">
+    <div class="modal-card">
+      <h3 id="titulo-modal-reporte">Reportar incidencia en el bus</h3>
+      <p>Tu reporte ayuda en tiempo real a otros pasajeros de la ruta.</p>
+      <div class="reporte-opciones">
+        <button type="button" class="btn-outline-lg full-width btn-enviar-reporte" data-motivo="Bus lleno / sin espacio">🚌 Bus viene completamente lleno</button>
+        <button type="button" class="btn-outline-lg full-width btn-enviar-reporte" data-motivo="No respetó paradero">🛑 No se detuvo en el paradero</button>
+        <button type="button" class="btn-outline-lg full-width btn-enviar-reporte" data-motivo="Rampa inoperativa">♿ Rampa de acceso no funciona</button>
+      </div>
+      <button type="button" class="btn-text-only full-width" id="btn-cerrar-reporte">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: CHATBOT DEMO ACCESIBLE (Wireframe 3 - Accesible desde cualquier vista)
+       ===================================================================== -->
+  <div id="modal-chatbot" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="titulo-chatbot">
+    <div class="modal-card chatbot-card">
+      <div class="chat-header">
+        <h3 id="titulo-chatbot">🤖 Guía Virtual RutaContigo</h3>
+        <button type="button" id="btn-cerrar-chat" class="btn-close-x" aria-label="Cerrar chat">✕</button>
+      </div>
+      
+      <div id="chat-mensajes" class="chat-body" aria-live="polite">
+        <div class="msg-bot">¡Hola! Soy tu asistente de viaje. Toca una pregunta abajo o escribe qué necesitas:</div>
+      </div>
+
+      <div class="chat-quick-replies">
+        <button type="button" class="chip-chat" data-q="¿Dónde tomo mi bus?">¿Dónde tomo mi bus?</button>
+        <button type="button" class="chip-chat" data-q="¿Cuánto falta para llegar?">¿Cuánto falta para llegar?</button>
+        <button type="button" class="chip-chat" data-q="Quiero llamar a mi hijo">Quiero llamar a mi hijo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST DE NOTIFICACIÓN RÁPIDA -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- LÓGICA INTERACTIVA INTEGRADA (Conecta los 3 wireframes y estados) -->
+  <script>
+    (function () {
+      const body = document.body;
+      const pantallas = document.querySelectorAll('.pantalla');
+      const navItems = document.querySelectorAll('.nav-item');
+      const pills = document.querySelectorAll('.pill');
+      const selectCategoria = document.getElementById('select-categoria');
+      const toast = document.getElementById('toast');
+
+      let precioActual = 2.50;
+      let lineaActual = 'Expreso Surco - Línea 301';
+      let descuentoActivo = 0;
+
+      function mostrarToast(texto) {
+        toast.textContent = texto;
+        toast.hidden = false;
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => { toast.hidden = true; }, 3200);
+      }
+
+      // 1. Navegación entre pantallas
+      function irAPantalla(idDestino) {
+        pantallas.forEach(sec => sec.classList.toggle('activa', sec.id === idDestino));
+        navItems.forEach(btn => {
+          const activo = btn.dataset.target === idDestino;
+          btn.classList.toggle('active', activo);
+          if (activo) btn.setAttribute('aria-current', 'page');
+          else btn.removeAttribute('aria-current');
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      navItems.forEach(btn => btn.addEventListener('click', () => irAPantalla(btn.dataset.target)));
+      document.querySelectorAll('.nav-jump').forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          irAPantalla(link.dataset.target);
+        });
+      });
+
+      // 2. Cambio de Perfil / Segmento (Adaptación dinámica HCI)
+      function actualizarPrecios() {
+        const factor = 1 - descuentoActivo;
+        const montoFinal = (precioActual * factor).toFixed(2);
+        document.getElementById('precio-principal').textContent = `Pasaje: S/ ${montoFinal}`;
+        document.getElementById('monto-btn').textContent = `S/ ${montoFinal}`;
+        document.querySelectorAll('.precio-sec').forEach(el => {
+          const base = parseFloat(el.dataset.base);
+          el.textContent = `S/ ${(base * factor).toFixed(2)}`;
+        });
+      }
+
+      function aplicarPerfil(perfil) {
+        body.dataset.perfil = perfil;
+        selectCategoria.value = perfil;
+
+        pills.forEach(p => {
+          const esActivo = p.dataset.setPerfil === perfil;
+          p.classList.toggle('active', esActivo);
+          p.setAttribute('aria-selected', esActivo);
+        });
+
+        const banner = document.getElementById('banner-contextual');
+        const alertaVuln = document.getElementById('alerta-vulnerable');
+        const tituloDcto = document.getElementById('titulo-descuento');
+        const descDcto = document.getElementById('desc-descuento');
+        const pctDcto = document.getElementById('porcentaje-descuento');
+        const tagAcc = document.getElementById('tag-accesible');
+
+        if (perfil === 'trabajador') {
+          descuentoActivo = 0;
+          banner.innerHTML = '<strong>⚡ Predicción IA activa:</strong> Transbordo óptimo calculado para llegar puntual a Surco.';
+          alertaVuln.hidden = true;
+          tituloDcto.textContent = 'Tarifa Regular + Pase Rápido';
+          descDcto.textContent = 'Confirmación de pago instantánea y alertas de tráfico en vivo.';
+          pctDcto.textContent = '0% DCTO';
+          tagAcc.textContent = '⚡ Conexión rápida';
+        } else if (perfil === 'vulnerable') {
+          descuentoActivo = 0.50; // 50% descuento solidario
+          banner.innerHTML = '<strong>♿ Ruta Accesible Filtrada:</strong> Solo paraderos con rampa, ascensor operativo y 50% de descuento.';
+          alertaVuln.hidden = false;
+          tituloDcto.textContent = 'Tarifa Social Inclusiva (50% Descuento)';
+          descDcto.textContent = 'Aplica automáticamente en buses accesibles, Tren Línea 1 y Metropolitano.';
+          pctDcto.textContent = '50% DCTO';
+          tagAcc.textContent = '♿ Ascensor + Rampa verificada';
+          mostrarToast('Perfil Vulnerable activo: 50% descuento y rutas con ascensor.');
+        } else if (perfil === 'mayor') {
+          descuentoActivo = 0.50;
+          banner.innerHTML = '<strong>👴 Modo Acompañamiento:</strong> Letras ampliadas activas. Te avisaremos 2 cuadras antes de bajar.';
+          alertaVuln.hidden = true;
+          tituloDcto.textContent = 'Tarifa Preferencial Adulto Mayor (50%)';
+          descDcto.textContent = 'Incluye asistencia guiada paso a paso y conexión directa con familiares.';
+          pctDcto.textContent = '50% DCTO';
+          tagAcc.textContent = '🪑 Asiento reservado + Guía';
+          body.classList.add('fuente-grande');
+          document.getElementById('btn-fuente').setAttribute('aria-pressed', 'true');
+          irAPantalla('vista-mayor');
+        }
+        actualizarPrecios();
+      }
+
+      pills.forEach(p => p.addEventListener('click', () => aplicarPerfil(p.dataset.setPerfil)));
+      selectCategoria.addEventListener('change', (e) => aplicarPerfil(e.target.value));
+      document.getElementById('btn-aplicar-beneficio').addEventListener('click', () => irAPantalla('vista-viaje'));
+
+      // 3. Modo Sol (Alto Contraste) y Tamaño de Fuente
+      const btnSol = document.getElementById('btn-modo-sol');
+      btnSol.addEventListener('click', () => {
+        const activo = body.classList.toggle('modo-sol');
+        btnSol.setAttribute('aria-pressed', activo);
+        mostrarToast(activo ? '☀️ Modo Sol activado (Alto contraste)' : 'Modo visual estándar');
+      });
+
+      const btnFuente = document.getElementById('btn-fuente');
+      btnFuente.addEventListener('click', () => {
+        const activo = body.classList.toggle('fuente-grande');
+        btnFuente.setAttribute('aria-pressed', activo);
+        mostrarToast(activo ? 'Texto ampliado activado' : 'Tamaño de texto normal');
+      });
+
+      // 4. Selección de bus secundario
+      document.querySelectorAll('.btn-seleccionar-ruta').forEach(btn => {
+        btn.addEventListener('click', () => {
+          lineaActual = btn.dataset.linea;
+          precioActual = parseFloat(btn.dataset.precio);
+          document.querySelector('.bus-principal h4').textContent = lineaActual;
+          actualizarPrecios();
+          mostrarToast(`Ruta cambiada a ${lineaActual}`);
+        });
+      });
+
+      // 5. Modal Confirmación de Pago
+      const modalPago = document.getElementById('modal-pago');
+      document.getElementById('btn-pagar-pasaje').addEventListener('click', () => {
+        const montoFinal = (precioActual * (1 - descuentoActivo)).toFixed(2);
+        document.getElementById('ticket-linea').textContent = lineaActual;
+        document.getElementById('ticket-monto').textContent = `S/ ${montoFinal}`;
+        modalPago.hidden = false;
+      });
+      document.getElementById('btn-cerrar-pago').addEventListener('click', () => { modalPago.hidden = true; });
+
+      // 6. Modal Reportar Bus
+      const modalReporte = document.getElementById('modal-reporte');
+      document.getElementById('btn-reportar-bus').addEventListener('click', () => { modalReporte.hidden = false; });
+      document.getElementById('btn-cerrar-reporte').addEventListener('click', () => { modalReporte.hidden = true; });
+      document.querySelectorAll('.btn-enviar-reporte').forEach(btn => {
+        btn.addEventListener('click', () => {
+          modalReporte.hidden = true;
+          mostrarToast(`✅ Reporte enviado: "${btn.dataset.motivo}". Gracias.`);
+        });
+      });
+
+      // 7. Detalles interactivos de Accesibilidad (Pantalla 2)
+      const detalleBox = document.getElementById('detalle-accesibilidad');
+      const infoMap = {
+        puntos: '<strong>📍 Puntos Seguros Cercanos:</strong> 1) Paradero Plaza Lima Sur (bahía accesible e iluminada). 2) Óvalo Higuereta (personal de orientación municipal).',
+        tren: '<strong>🚇 Ascensores Línea 1 del Metro:</strong> Estación Cabitos (100% operativo), Estación Ayacucho (100% operativo). Personal de asistencia en torniquetes.',
+        metro: '<strong>🚌 Ascensores Metropolitano:</strong> Terminal Matellini (ascensor norte y sur operativos), Estación Benavides (rampa y ascensor activos).'
+      };
+      document.querySelectorAll('[data-info]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          detalleBox.innerHTML = infoMap[btn.dataset.info];
+          detalleBox.hidden = false;
+        });
+      });
+
+      // 8. Tutorial Adulto Mayor (Pantalla 3)
+      const pasosTutorial = [
+        {
+          titulo: '1. Mira tu ruta en el mapa sin perderte',
+          desc: 'La línea sólida muestra lo que ya avanzaste desde Chorrillos. La línea punteada te indica cuánto falta para llegar a Surco.'
+        },
+        {
+          titulo: '2. Revisa qué bus tomar y paga con un toque',
+          desc: 'En la parte de abajo verás el nombre del bus, cuánto falta para que pase y un botón grande para pagar con comprobante seguro.'
+        },
+        {
+          titulo: '3. Pide ayuda cuando quieras',
+          desc: 'Si tienes dudas en cualquier momento, presiona el botón "Ayuda" arriba a la derecha o llama directo a tu familiar.'
+        }
+      ];
+      let pasoActual = 0;
+      const btnPrev = document.getElementById('btn-tut-anterior');
+      const btnNext = document.getElementById('btn-tut-siguiente');
+
+      function renderTutorial() {
+        document.getElementById('tutorial-paso-indicador').textContent = `Paso ${pasoActual + 1} de ${pasosTutorial.length}`;
+        document.getElementById('tutorial-titulo').textContent = pasosTutorial[pasoActual].titulo;
+        document.getElementById('tutorial-descripcion').textContent = pasosTutorial[pasoActual].desc;
+        btnPrev.disabled = pasoActual === 0;
+        btnNext.textContent = pasoActual === pasosTutorial.length - 1 ? 'Finalizar e ir al mapa →' : 'Siguiente paso →';
+      }
+
+      btnNext.addEventListener('click', () => {
+        if (pasoActual < pasosTutorial.length - 1) {
+          pasoActual++;
+          renderTutorial();
+        } else {
+          irAPantalla('vista-viaje');
+          mostrarToast('Tutorial completado. ¡Buen viaje!');
+        }
+      });
+      btnPrev.addEventListener('click', () => {
+        if (pasoActual > 0) { pasoActual--; renderTutorial(); }
+      });
+      document.getElementById('btn-iniciar-tutorial').addEventListener('click', () => {
+        pasoActual = 0;
+        document.getElementById('panel-tutorial').hidden = false;
+        renderTutorial();
+      });
+      document.getElementById('btn-omitir-tutorial').addEventListener('click', () => {
+        irAPantalla('vista-viaje');
+      });
+
+      // 9. Chatbot Demo y Contacto Familiar
+      const modalChat = document.getElementById('modal-chatbot');
+      const chatBody = document.getElementById('chat-mensajes');
+      const respuestasBot = {
+        '¿Dónde tomo mi bus?': 'Camina 80 metros hacia Av. Huaylas. El paradero tiene techo azul y dice "Línea 301".',
+        '¿Cuánto falta para llegar?': 'Ya recorriste 1/4 del camino. Llegarás a Santiago de Surco en aproximadamente 18 minutos.',
+        'Quiero llamar a mi hijo': 'He enviado tu ubicación en vivo a Carlos (tu hijo). Puedes llamarlo desde la tarjeta verde de familiares.'
+      };
+
+      function abrirChat() { modalChat.hidden = false; }
+      document.getElementById('btn-abrir-chatbot').addEventListener('click', abrirChat);
+      document.getElementById('btn-ayuda-top').addEventListener('click', abrirChat);
+      document.getElementById('btn-cerrar-chat').addEventListener('click', () => { modalChat.hidden = true; });
+
+      document.querySelectorAll('.chip-chat').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const pregunta = chip.dataset.q;
+          const userMsg = document.createElement('div');
+          userMsg.className = 'msg-user';
+          userMsg.textContent = pregunta;
+          chatBody.appendChild(userMsg);
+
+          setTimeout(() => {
+            const botMsg = document.createElement('div');
+            botMsg.className = 'msg-bot';
+            botMsg.textContent = respuestasBot[pregunta] || 'Estoy aquí para acompañarte en tu ruta.';
+            chatBody.appendChild(botMsg);
+            chatBody.scrollTop = chatBody.scrollHeight;
+          }, 300);
+        });
+      });
+
+      document.getElementById('btn-contactar-familiar').addEventListener('click', () => {
+        document.getElementById('panel-familiares').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.querySelectorAll('.btn-llamar-familiar').forEach(btn => {
+        btn.addEvent

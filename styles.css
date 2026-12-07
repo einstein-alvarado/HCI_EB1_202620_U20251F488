@@ -1,0 +1,898 @@
+/* ==========================================================================
+   VARIABLES DE DISEÑO (Paleta Movilidad Inclusiva + Modo Sol Alto Contraste)
+   ========================================================================== */
+:root {
+  --bg: #F3F6FA;
+  --surface: #FFFFFF;
+  --primary: #0F294A;
+  --accent: #047857;
+  --accent-hover: #065F46;
+  --warning: #B45309;
+  --warning-bg: #FEF3C7;
+  --danger: #B91C1C;
+  --danger-bg: #FEE2E2;
+  --text: #0F172A;
+  --text-muted: #475569;
+  --border: #CBD5E1;
+  --radius: 14px;
+  --shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  --font-scale: 1;
+}
+
+/* MODO SOL: Alto contraste extremo para legibilidad bajo luz solar directa */
+body.modo-sol {
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --primary: #000000;
+  --accent: #000000;
+  --accent-hover: #222222;
+  --warning: #000000;
+  --warning-bg: #FFE600;
+  --danger: #990000;
+  --danger-bg: #FFD6D6;
+  --text: #000000;
+  --text-muted: #111111;
+  --border: #000000;
+  --shadow: none;
+}
+
+/* ACCESIBILIDAD TIPOGRÁFICA (Botón A+ y Perfil Adulto Mayor) */
+body.fuente-grande {
+  --font-scale: 1.18;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: calc(16px * var(--font-scale));
+  line-height: 1.5;
+  background-color: var(--bg);
+  color: var(--text);
+  padding-bottom: 88px; /* Espacio para barra inferior móvil */
+}
+
+/* ==========================================================================
+   CABECERA Y BARRA DE SEGMENTOS
+   ========================================================================== */
+.app-header {
+  background: var(--primary);
+  color: #FFFFFF;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.app-subtitle {
+  font-size: 0.78rem;
+  opacity: 0.9;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-tool {
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.btn-tool[aria-pressed="true"] {
+  background: #FFE600;
+  color: #000000;
+  border-color: #000000;
+}
+
+.btn-ayuda {
+  background: #F59E0B;
+  color: #0F172A;
+  border-color: #F59E0B;
+}
+
+/* Barra rápida de cambio de segmento */
+.segment-bar {
+  background: var(--surface);
+  border-bottom: 1.5px solid var(--border);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-x: auto;
+}
+
+.segment-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.segment-pills {
+  display: flex;
+  gap: 8px;
+}
+
+.pill {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pill.active {
+  background: var(--primary);
+  color: #FFFFFF;
+  border-color: var(--primary);
+}
+
+/* ==========================================================================
+   CONTENEDOR PRINCIPAL Y VISTAS
+   ========================================================================== */
+.app-main {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.pantalla {
+  display: none;
+}
+
+.pantalla.activa {
+  display: block;
+}
+
+.context-banner {
+  background: var(--warning-bg);
+  color: var(--text);
+  border: 1.5px solid var(--warning);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  font-size: 0.92rem;
+}
+
+/* ==========================================================================
+   PANTALLA 1: MAPA CURVO + TRANSPORTE IA
+   ========================================================================== */
+.grid-viaje {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+@media (min-width: 860px) {
+  .grid-viaje {
+    grid-template-columns: 1.15fr 1fr;
+    align-items: start;
+  }
+}
+
+.mapa-card,
+.bus-card,
+.perfil-header-card,
+.descuento-card,
+.feature-card,
+.tutorial-box,
+.familiares-box {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+}
+
+body.modo-sol .mapa-card,
+body.modo-sol .bus-card,
+body.modo-sol .feature-card {
+  border-width: 2.5px;
+}
+
+.mapa-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.badge-progreso {
+  background: #DCFCE7;
+  color: #065F46;
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #047857;
+}
+
+/* Estilos SVG del Mapa */
+.svg-mapa {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+}
+
+.map-bg { fill: #E8EFF7; }
+.map-grid { stroke: #CBD5E1; stroke-width: 1; }
+.map-water { fill: #BAE6FD; }
+.map-park { fill: #BBF7D0; }
+.ruta-pendiente { stroke: #64748B; }
+.ruta-recorrida { stroke: #047857; }
+.pin-inicio { fill: #0F294A; }
+.pin-destino { fill: #B91C1C; }
+.pin-actual { fill: #047857; stroke: #FFFFFF; stroke-width: 3; }
+.pin-pulse { fill: rgba(4, 120, 87, 0.25); }
+.percance-circle { fill: #FEF3C7; stroke: #B45309; stroke-width: 2; }
+.label-box { fill: #0F294A; }
+.label-text { fill: #FFFFFF; font-size: 11px; font-weight: 700; }
+.label-box-active { fill: #047857; }
+.label-text-active { fill: #FFFFFF; font-size: 11.5px; font-weight: 800; }
+.label-box-warn { fill: #FEF3C7; stroke: #B45309; stroke-width: 1; }
+.label-text-warn { fill: #78350F; font-size: 10px; font-weight: 700; }
+
+body.modo-sol .map-bg { fill: #FFFFFF; }
+body.modo-sol .ruta-recorrida { stroke: #000000; stroke-width: 10; }
+body.modo-sol .ruta-pendiente { stroke: #000000; }
+
+.mapa-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.dot {
+  display: inline-block;
+  width: 18px;
+  height: 4px;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+.dot-solido { background: var(--accent); }
+.dot-punteado { border-top: 4px dashed #64748B; }
+
+/* Tarjeta de Bus Principal */
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.ia-chip {
+  background: #DBEAFE;
+  color: #1E3A8A;
+  font-weight: 700;
+  font-size: 0.78rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.bus-principal {
+  border: 2px solid var(--accent);
+  margin-bottom: 16px;
+}
+
+.bus-top {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.bus-visual {
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.bus-placa {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--primary);
+  margin-top: 2px;
+}
+
+.bus-info {
+  flex: 1;
+}
+
+.bus-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.eta-badge {
+  background: #DCFCE7;
+  color: #065F46;
+  font-weight: 800;
+  font-size: 0.82rem;
+  padding: 3px 8px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.bus-ruta {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin: 4px 0 8px;
+}
+
+.bus-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.precio-tag {
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--primary);
+}
+
+.accesibilidad-tag {
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: #F1F5F9;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.bus-actions {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* Botones accesibles (>= 48px área táctil) */
+.btn-primary,
+.btn-primary-lg,
+.btn-secondary-danger,
+.btn-outline-lg {
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform 0.12s ease;
+}
+
+.btn-primary,
+.btn-primary-lg {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.btn-primary:hover,
+.btn-primary-lg:hover {
+  background: var(--accent-hover);
+}
+
+.btn-secondary-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.btn-outline-lg {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.btn-outline-sm {
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--primary);
+  background: transparent;
+  color: var(--primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.full-width { width: 100%; }
+
+/* Reseñas colapsadas por defecto */
+.bus-reviews {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.bus-reviews summary {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.88rem;
+  min-height: 36px;
+}
+
+.summary-hint {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.reviews-list {
+  margin-top: 8px;
+  padding-left: 16px;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  display: grid;
+  gap: 6px;
+}
+
+/* Otras opciones de bus */
+.otras-opciones h4 {
+  margin-bottom: 10px;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.bus-secundario {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.sec-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.eta-sec {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.bus-secundario p {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.sec-right {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+}
+
+.precio-sec {
+  font-weight: 800;
+}
+
+/* ==========================================================================
+   PANTALLA 2: MI PERFIL Y FAMILIAS VULNERABLES
+   ========================================================================== */
+.perfil-header-card {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.categoria-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 260px;
+}
+
+.categoria-selector label {
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.categoria-selector select {
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--primary);
+  font-size: 0.95rem;
+  font-weight: 700;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.unlock-banner {
+  background: #DCFCE7;
+  border: 2px solid #047857;
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.unlock-icon {
+  font-size: 2rem;
+}
+
+.descuento-card {
+  background: linear-gradient(135deg, var(--primary), #1E40AF);
+  color: #FFFFFF;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+body.modo-sol .descuento-card {
+  background: #000000;
+}
+
+.tag-beneficio {
+  background: #F59E0B;
+  color: #0F172A;
+  font-weight: 800;
+  font-size: 0.78rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.descuento-valor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.porcentaje {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #FDE047;
+}
+
+.grid-accesibilidad {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.feature-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.feature-icon {
+  font-size: 1.7rem;
+}
+
+.btn-link-card {
+  margin-top: auto;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 800;
+  color: var(--primary);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 0.95rem;
+  text-align: left;
+}
+
+.detalle-box {
+  margin-top: 16px;
+  padding: 16px;
+  background: #EFF6FF;
+  border: 2px solid #1D4ED8;
+  border-radius: var(--radius);
+}
+
+/* ==========================================================================
+   PANTALLA 3: MODO ADULTO MAYOR (TUTORIAL + CHATBOT + FAMILIARES)
+   ========================================================================== */
+.mayor-hero {
+  background: var(--surface);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.mayor-badge {
+  display: inline-block;
+  background: #DBEAFE;
+  color: #1E3A8A;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.mayor-lead {
+  font-size: 1.05rem;
+  margin-top: 6px;
+}
+
+.mayor-opciones-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.mayor-choice-card {
+  min-height: 96px;
+  padding: 16px;
+  border-radius: var(--radius);
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+
+.choice-primary { border-color: var(--accent); }
+.choice-chat { border-color: #1D4ED8; }
+.choice-family { border-color: #B45309; }
+
+.choice-num {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #FFFFFF;
+  font-weight: 900;
+  font-size: 1.2rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.tutorial-box {
+  border: 2px solid var(--accent);
+  margin-bottom: 18px;
+}
+
+.tutorial-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.tutorial-controls {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.btn-text-only {
+  background: none;
+  border: none;
+  text-decoration: underline;
+  font-weight: 700;
+  color: var(--text-muted);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.familiares-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.familiar-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+}
+
+.familiar-item span {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   BARRA DE NAVEGACIÓN INFERIOR (Fitts Law: fácil acceso con el pulgar)
+   ========================================================================== */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border-top: 2px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  z-index: 60;
+}
+
+.nav-item {
+  min-height: 64px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.nav-item.active {
+  color: var(--accent);
+  background: rgba(4, 120, 87, 0.08);
+  border-top: 3px solid var(--accent);
+}
+
+/* ==========================================================================
+   MODALES (Confirmación de Pago, Reporte y Chatbot) Y TOAST
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.68);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 22px;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+}
+
+.modal-success {
+  text-align: center;
+  border-color: var(--accent);
+}
+
+.check-circle {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 2rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 12px;
+}
+
+.ticket-box {
+  background: var(--bg);
+  border: 1.5px dashed var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  margin: 16px 0;
+  text-align: left;
+  display: grid;
+  gap: 8px;
+}
+
+.ticket-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.reporte-opciones {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 8px;
+}
+
+/* Chatbot */
+.chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1.5px solid var(--border);
+  padding-bottom: 10px;
+}
+
+.btn-close-x {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.chat-body {
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.msg-bot {
+  background: #EFF6FF;
+  color: #0F172A;
+  padding
